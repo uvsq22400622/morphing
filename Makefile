@@ -1,0 +1,2 @@
+morphing : morphing.o
+	
