@@ -1,0 +1,18 @@
+# Fichiers compilés
+*.o
+*.out
+*.exe
+
+# Exécutables
+a.out
+main
+
+# Dossiers temporaires
+build/
+bin/
+
+# Fichiers d'éditeur
+*.swp
+*.tmp
+.vscode/
+.idea/
