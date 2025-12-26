@@ -1,0 +1,15 @@
+# Fichiers objets
+*.o
+
+# Exécutables
+morphing
+convertir_dossier
+a.out
+
+# Dossiers temporaires ou inutiles
+POL/
+Fusion/
+
+# Fichiers temporaires éditeur
+*.swp
+*.tmp
