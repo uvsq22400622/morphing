@@ -8,7 +8,7 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include <string.h>
-#include "/home/laura/L2/IN304/TD/IN304_Projet/uvsqgraphics_2.h"
+#include "/home/laura/L2/IN304/PROJET/uvsqgraphic/uvsqgraphics_2.h"
 
 
 #define IMAGE_A "/home/laura/L2/IN304/TD/TD05/chat_chien_1.ppm"

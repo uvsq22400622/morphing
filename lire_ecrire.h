@@ -18,7 +18,10 @@
 struct image lire_fichier (char *nom) ;
 void ecrire_fichier (struct image I, char *nom);
 
+struct image fusion(struct image A, struct image B);
+
 COULEUR **allouer_pixels(int hauteur, int largeur);
+void lecture_commentaire(FILE *F);
 void liberer_image(struct image I);
 
 #endif

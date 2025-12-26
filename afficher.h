@@ -11,5 +11,6 @@
 #include "morphing_type.h"
 
 void afficher_image();
+void afficher_deux_images (struct image A, struct image B);
 
 #endif

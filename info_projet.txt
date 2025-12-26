@@ -1,0 +1,148 @@
+ImageMagick : 
+	est une suite logicielle open source qui permet de créer, éditer, convertir et manipuler des images 
+	ce via des bibliothèques dans le code ou en ligne de commande
+
+
+fichier PPM (portable pixmap file format) : 
+
+21/12/2025
+
+P3 : le type de format PPM 
+	retour à la ligne
+largeur de l'image
+hauteur de l'image
+	retour à la ligne
+range :
+
+il y au total : largeur * hauteur * 3 valeur après l'en-tête
+
+fonction de lecture de commentaire :
+
+	lecture_commentaire(FILE *F) {
+		int c;          // char ne peut pas toujours contenir correctement si fgetc retourne EOF
+	
+		c = fgetc(F);
+		// recuperation du caractère
+	
+		while (c == ' '|| c == '\n' || c == '\t' || c == '#' ) {
+			if (c == '#')
+				// on ignore toute la ligne
+				while(c != '\n' && c != EOF) {
+					c = fgetc(F);
+				}
+			// lire le caractère suivant
+			c = fgetc(F);
+		}
+		//remettre le caractère utile dans le flux
+	
+	ungetc(c,F);
+	}
+
+obj : afficher deux images 
+A à gauche et B à droite 
+
+1. largeur = A.largeur + B.largeur
+	haureur = max(A.hauteur, B.hauteur)
+
+2. image A : à partir de x=0
+	image B : à partir de x = largeur +1
+
+3.
+
+
+void afficher_deux_images (struct image A, struct image B) {
+	largeur_fenetre = A.largeur + B.largeur;
+	hauteur_fenetre = (A.hauteur > B.hauteur) ? A.hauteur : B.hauteur;
+
+
+	for (int i = 0; i<A.hauteur; i++) {
+		for (int j =0; j<A.largeur; j++) {
+			draw_pixel((POINT){j, i}, A.tab[i][j]);
+		}
+	}
+	
+	// remplissage zone vide si A.hauteur < hauteur_fenetre
+	for (int i = A.hauteur; i < hauteur_fenetre; i++) {
+        for (int j = 0; j < A.largeur; j++) {
+            draw_pixel((POINT){j, i}, blanc);
+        }
+    }
+	
+	for (int i = 0; i < B.hauteur; i++) {
+		for (int j = 0; j < B.largeur; j++) { // boucle sur les pixels de l'image 
+			draw_pixel((POINT){j + A.largeur, i}, B.tab[i][j]);
+				// i j / x y par rapport à la fenetre_graphique
+		}
+	}
+	
+	//remplissage "
+	for (int i = B.hauteur; i < hauteur_fenetre; i++) {
+        for (int j = 0; j < B.largeur; j++) {
+            draw_pixel((POINT){j + A.largeur, i}, blanc);
+        }
+    }
+    
+}	
+
+23/12/2025
+
+obj imagemagick depuis programme c :
+commande dans le terminal : convert image.png image.ppm
+
+syntaxe : 
+
+	int ret = system("convert image.png image.ppm");
+	if (ret != 0) {
+		fprintf(stderr, "Erreur lors de la conversion\n");
+	}
+
+1 : créer deux dossiers : images_originales et images_transformees
+2 : construire la commande convert puis appeller system() pour créer les fichiers PPM dans le dossier de sortie img_transformees
+ex pour une image : 
+
+	char cmd[256];
+	sprintf(cmd, "convert images_originales/%s images_transformees/%s.ppm", nom_image, nom_image_sans_ext);
+	system(cmd);
+
+à verifier == > system bloque le programme jusqu'à ce que la commande se termine donc si imagemagick mal installé --> ça echoue
+
+	2) tester la commande dans le terminale : convert images_src/cheetah.png images_ppm/cheetah.ppm
+--> la construire en C
+test simple avec la fonction system dans le main
+
+---> test_imagemagick.c
+
+
+OBJ : TRAITER TOUTES LES IMAGES D'UN DOSSIER AUTOMATIQUEMENT
+
+-parcourir le dossier images_src
+-pour chaque fichier => construire le chemin complet, verif existence, conevetir_image()
+
+=> automatique et réutilisable
+
+---> convertir_dossier.c
+
+ON veut mtn parcourir images_ppm pour les lire et les afficher ...
+
+------------------------FLUX DU PROJET-----------------------------
+
+1) prep des images 
+dossier source : images_src
+	---->convertir en ppm avec fichier : convertir_dossier.c ( 	parcourt images_src
+																appelle convertir_image() (dans convertir.c)
+																créer images_ppm si necessaire )
+								===> toutes les images en .ppm
+2) conversion des images
+fichier : convertir.c ( contient convertir_image() ->construit la commande convet pour imagemagick
+								 extraitre_nom_sans_ext()
+						PAS DE MAIN )
+3) lecture des images
+fichier : lire_ecrire.c ( contient lire_fichier() qui stocke dans image )
+	+ fusion
+	
+4) affichage des images
+fichier : afficher.c (contient afficher_image(I) -> affiche une image
+								.... )
+6) morphing === executable final
+fichier : morphing.c (contient le main(), lit, affiche, fusionne, libère la mémoire des images)
+
