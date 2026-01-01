@@ -14,24 +14,20 @@ void afficher_image(struct image I){
 
 	int largeur = I.largeur;
 	int hauteur = I.hauteur;
-	
-	//init_graphics(largeur, hauteur);
-	
+		
 	for (int i=0; i<hauteur; i++) {
 		for(int j=0; j<largeur; j++) {
             draw_pixel((POINT){j,i}, I.tab[i][j]);
-            //debug : 
-            //printf("Pixel Couleur: %u\n",I.tab[i][j]);   
-							//(0,0) == coin inférieur gauche de la fenêtre 
-							// -i == l'inversion verticale // image dans le bon sens
+
 		}	
 	}
-	//affiche_all();
-	//wait_escape();
+
 }
 
-void afficher_deux_images (struct image A, struct image B) {
-	int largeur_fenetre = A.largeur + B.largeur;
+void afficher_deux_images (struct image A, struct image B, int espace) {
+	// dessiner les pixels des deux images + un espace 
+	//int largeur_fenetre = A.largeur + B.largeur + espace;
+	
 	int hauteur_fenetre = (A.hauteur > B.hauteur) ? A.hauteur : B.hauteur;
 
 
@@ -50,7 +46,7 @@ void afficher_deux_images (struct image A, struct image B) {
 	
 	for (int i = 0; i < B.hauteur; i++) {
 		for (int j = 0; j < B.largeur; j++) { // boucle sur les pixels de l'image 
-			draw_pixel((POINT){j + A.largeur, i}, B.tab[i][j]);
+			draw_pixel((POINT){j + A.largeur + espace, i}, B.tab[i][j]);
 				// i j / x y par rapport à la fenetre_graphique
 		}
 	}
@@ -58,7 +54,7 @@ void afficher_deux_images (struct image A, struct image B) {
 	//remplissage "
 	for (int i = B.hauteur; i < hauteur_fenetre; i++) {
         for (int j = 0; j < B.largeur; j++) {
-            draw_pixel((POINT){j + A.largeur, i}, blanc);
+            draw_pixel((POINT){j + A.largeur + espace, i}, blanc);
         }
     }
     
