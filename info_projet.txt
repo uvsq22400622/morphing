@@ -66,6 +66,8 @@ void afficher_deux_images (struct image A, struct image B) {
         for (int j = 0; j < A.largeur; j++) {
             draw_pixel((POINT){j, i}, blanc);
         }
+        
+        
     }
 	
 	for (int i = 0; i < B.hauteur; i++) {
@@ -146,3 +148,45 @@ fichier : afficher.c (contient afficher_image(I) -> affiche une image
 6) morphing === executable final
 fichier : morphing.c (contient le main(), lit, affiche, fusionne, libère la mémoire des images)
 
+
+
+
+
+
+
+
+
+-----------------3ème partie couple de points----------------------------------
+
+structure du programme : 
+1) afficher les images côte à côte
+2) gestion des clilcs = à gauche (x1,y1) puis à droite (x2, y2)
+3) afficher un couple = cercle numéroté
+4) sauvegarder dans un fichier = bouton sauvegarder qui ecrit la liste des couples 
+4) sauvegarder dans un fichier = bouton sauvegarder qui ecrit la liste des couples 
+								ajouter les 4 coins de l'image au debut automatiquement / format clair
+5) quitter la fenêtre
+
+structure de donnée : struct couple { POINT g; POINT d;}
+
+gestion d'ordre des clilcs : variable booléenne prev du prochain clic g ou d ?
+
+si x < A.largeur = A
+si x >= A.largeur && x < A.largeur + espace = zone centrale // à ignorer pour l'instant
+
+si x >= A.largeur + espace = B
+x_image_B = x (-A.largeur + espace) !!!!!
+
+affichage cercles + numeros
+zone centrale : espace séparé ?
+
+creation de la fenetre + dimension global dans le main // dessin d'image + d'objet dans la fonction d'affichage
+
+comment mémoriser le point en attendant le clic suivant ? => etat point gauche / point droit
+var bool clic_gauche = true ?
+
+
+===> selection_points.c qui gere la création des couples de points
+
+format du fichier qui va enregistrer ses points :
+	chaque couple à deux points gauche et droit + leurs x,y + ajout des coins de l'image

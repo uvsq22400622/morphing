@@ -16,3 +16,11 @@ bin/
 *.tmp
 .vscode/
 .idea/
+
+# Exécutables spécifiques au projet
+morphing
+convertir_dossier
+
+# Dossiers temporaires spécifiques au projet
+Fusion/
+POL/
