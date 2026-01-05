@@ -77,14 +77,3 @@ int convertir_image(const char *nom_entree){
 	
 	return 0;	
 }
-
-/*
-int main() {
-	int ret = convertir_image("images_src/cheetah.png");
-	
-	if (ret != 0) {
-		fprintf(stderr, "Erreur lors de la conversion\n");
-	}	
-	return 0;
-}
-*/

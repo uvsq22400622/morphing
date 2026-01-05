@@ -15,43 +15,31 @@
 #include <stdbool.h>
 #include "uvsqgraphics_2.h"
 
+void dessiner_bouton(int x, int y, int w, int h, COULEUR c, char* texte) {
+	POINT sup_gauche = {x -w/2, y -h/2};
+	POINT inf_droit = {x + w/2, y + h/2};
+	draw_fill_rectangle(sup_gauche, inf_droit, c);
+	aff_pol_centre(texte, 15, (POINT){x,y}, blanc);
+}
+	
 
-
-//interface : prevoir bouton sauver et quitter
-//			  ignorer les clics sur ses zones
-
-void dessiner_interface( struct image A, struct image B, int espace, int nb_couples, struct couple couples[]) {
-	// Fond + Images
+void dessiner_interface(struct image A, struct image B, int espace, int nb_couples, struct couple couples[]) {
+	// Fonction principale de l'interface, elle gère l'affichage des deux images, des boutons ainsi que la liste des points
+	
+	// Initialisation
+	
 	fill_screen(blanc);
 	afficher_deux_images(A, B, espace);
 	
-	int depart_liste_y = 50; 
-	int offset_B = A.largeur + espace; // clic dans B ?
+	int centre_x = A.largeur + (espace/2);
+	int offset_B = A.largeur + espace; 
 	
 	// Boutons
 
-	int milieu_espace_x = A.largeur + (espace / 2);
-	int x_centre_colonne = milieu_espace_x;
+	dessiner_bouton(centre_x, HEIGHT - 30, 100, 40, rouge, "QUITTER");
+	dessiner_bouton(centre_x, HEIGHT - 80, 120, 40, bleu, "SAUVEGARDER");
 	
-	POINT b_hg = {milieu_espace_x -40, HEIGHT -50};
-	POINT b_bd = {milieu_espace_x + 40, HEIGHT -10};
-	draw_fill_rectangle(b_hg, b_bd, rouge);
-	
-	POINT b_texte = {milieu_espace_x -30, HEIGHT -35};
-	aff_pol("QUITTER", 15, b_texte, blanc);
-	
-	POINT s_hg = {milieu_espace_x - 45, HEIGHT - 100};
-	POINT s_bd = {milieu_espace_x + 45, HEIGHT - 60};
-	draw_fill_rectangle(s_hg, s_bd, bleu);
-	aff_pol("SAUVER", 12, (POINT){milieu_espace_x - 30, HEIGHT - 85}, blanc);
-	
-	
-	// Titre + ligne
-	
-	POINT p_titre = {x_centre_colonne -80, depart_liste_y};
-	aff_pol("LISTE DES POINTS", 20, p_titre,noir);
-	draw_line((POINT) {milieu_espace_x -90, depart_liste_y + 30}, 
-			  (POINT){milieu_espace_x + 90, depart_liste_y +30}, noir);
+	aff_pol_centre( "LISTE DES POINTS", 20, (POINT){centre_x, 50}, noir);
 	
 	// Liste des coordonées
 	
@@ -59,105 +47,83 @@ void dessiner_interface( struct image A, struct image B, int espace, int nb_coup
 	int debut = (nb_couples > max_affichage) ? (nb_couples - max_affichage) : 0;
 		
 	for (int i=0; i<nb_couples; i++) {
-		char str[100];
-		int pos_y = depart_liste_y + 35 + ((i-debut) *25); // ecart de 25 pixels chaque ligne
+		if (i>=debut) {
+			char str[100];
+			int pos_y = 100 + ((i-debut) * 25);
 		
-		sprintf(str, "#%d: (%d, %d) | (%d, %d)", i+1, couples[i].gauche.x, couples[i].gauche.y,
+			sprintf(str, "#%d: (%d, %d) | (%d, %d)", i+1, couples[i].gauche.x, couples[i].gauche.y,
 													  couples[i].droit.x, couples[i].droit.y);
-		COULEUR couleur_texte = (i == nb_couples -1) ? rouge : bleu;
-		aff_pol(str, 15, (POINT) {milieu_espace_x -55, pos_y}, couleur_texte);
+			COULEUR couleur_texte = (i == nb_couples -1) ? rouge : bleu;
+			aff_pol(str, 15, (POINT) {centre_x -60, pos_y}, couleur_texte);
+		}
 	}
-	
 	// Cercles
-	printf("DEBUG: Je dessine %d couples\n", nb_couples);
+	
 	for (int i=0; i<nb_couples; i++) {
-		// dessin image A
-
+		char num[20];
+		sprintf(num, "%d", i+1);
+		// sur A
 		draw_fill_circle(couples[i].gauche, 10, rouge);
+		aff_pol_centre(num, 12, couples[i].gauche, blanc);
 		
-		POINT clic_texte = {couples[i].gauche.x - 4, couples[i].gauche.y - 10};
-		aff_int(i+1,15,clic_texte, blanc);
-		
-		//dessin image B
-		
+		// sur B
 		POINT B_ecran = {couples[i].droit.x + offset_B, couples[i].droit.y};
 		draw_fill_circle(B_ecran, 10, bleu);
-		
-		POINT clic2_texte = {B_ecran.x -4, B_ecran.y -10};
-		aff_int(i+1, 15, clic2_texte, blanc);
+		aff_pol_centre(num, 12, B_ecran, blanc);
 		
 	}
 	
 }
 
+int clic_boutons(POINT c1, int x_centre, int y_centre, int w, int h) {
+	return (c1.x >= x_centre -w/2 && c1.x <= x_centre + w/2 && c1.y >= y_centre - h/2 && c1.y <= y_centre +h /2);
+}
+
 void selection_points(struct image A, struct image B, int espace, int *nb_couples, struct couple couples[]) {
 	int continuer = 1;
 	int offset_B = A.largeur + espace;
-	int milieu_espace_x = A.largeur + (espace / 2);
-
-	
-	POINT b_hg = {milieu_espace_x -40, HEIGHT -50};
-	POINT b_bd = {milieu_espace_x + 40, HEIGHT -10};
+	int centre_x = A.largeur + (espace / 2);
 		
 	while (continuer) {
-		
 		// Affichage standard
 		
 		dessiner_interface(A, B, espace, *nb_couples, couples);
 		affiche_all();
 		
 		printf("Cliquez sur l'image de gauche\n");
-		POINT clic1 = wait_clic();
+		POINT c1 = wait_clic();
 				
-		// Test pour le premier clic
-		if (clic1.x >= b_hg.x && clic1.x <= b_bd.x && clic1.y >= b_hg.y && clic1.y <= b_bd.y) {
+		if (clic_boutons(c1, centre_x, HEIGHT - 30, 100, 40)) {
 			continuer = 0;
-		} else if (clic1.x >= milieu_espace_x - 45 && clic1.x <= milieu_espace_x + 45 && clic1.y >= HEIGHT - 100 && clic1.y <= HEIGHT - 60) {
+		}
+		if (clic_boutons(c1, centre_x, HEIGHT - 80, 120, 40)) {
 			sauver_couples(couples, *nb_couples, "points.txt", A, B);
 		}
-
-		else if (clic1.x < A.largeur && clic1.y <A.hauteur) {
-			if (*nb_couples < MAX_POINTS) {
-				
-				dessiner_interface(A, B, espace, *nb_couples, couples);
+		if (c1.x < A.largeur && c1.y <A.hauteur && *nb_couples < MAX_POINTS) {				
+			dessiner_interface(A, B, espace, *nb_couples, couples);
 								
-				draw_fill_circle(clic1, 10, vert);
+			draw_fill_circle(c1, 10, vert); // attente du deuxième point
+			affiche_all();
 				
-				affiche_all();
+			printf("Point gauche enregistré, cliquez sur l'image de droite \n");
+			POINT c2 = wait_clic();
 				
-				printf("Point gauche enregistré, cliquez sur l'image de droite \n");
-				POINT clic2 = wait_clic();
+			if (c2.x >= offset_B && c2.x <= offset_B + B.largeur && c2.y < B.hauteur) {
+				couples[*nb_couples].gauche.x = c1.x;
+				couples[*nb_couples].gauche.y = c1.y;
+					
+				couples[*nb_couples].droit.x = c2.x - offset_B;
+				couples[*nb_couples].droit.y = c2.y;
 				
-				if (clic2.x >= b_hg.x && clic2.x <= b_bd.x && clic2.y >= b_hg.y && clic2.y <= b_bd.y) {
-					continuer = 0;
-				} 				
-				if (clic2.x >= offset_B && clic2.x < offset_B + B.largeur && clic2.y < B.hauteur) {
-					couples[*nb_couples].gauche.x = clic1.x;
-					couples[*nb_couples].gauche.y = clic1.y;
+				(*nb_couples)++;
 					
-					couples[*nb_couples].droit.x = clic2.x - offset_B;
-					couples[*nb_couples].droit.y = clic2.y;
+				printf("Couple %d enregistré ! \n", *nb_couples);
 					
-					(*nb_couples)++;
-					
-					printf("Couple %d enregistré ! \n", *nb_couples);
-					printf("Point enregistré en (%d, %d)\n", couples[*nb_couples-1].gauche.x, couples[*nb_couples-1].gauche.y);
-					
-					dessiner_interface(A, B, espace, *nb_couples, couples);
-                    affiche_all();
-				} else {
-					printf("Clic raté (hors zone B) ! \n");
-				}
+				dessiner_interface(A, B, espace, *nb_couples, couples);
+                 affiche_all();
+			} else {
+					printf("Clic B hors zone = annulation du couple de points. \n");		
 			}
-			
 		}
-	
 	}
 }
-
-
-    // 4. BLOQUER le programme pour observer le résultat
-    /*
-    printf("Affichage effectue. Cliquez n'importe ou pour quitter le test.\n");
-    wait_clic(); 
-	*/

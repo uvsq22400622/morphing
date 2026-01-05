@@ -126,19 +126,6 @@ void ecrire_fichier (struct image I, char *nom) {
 	fclose(F1);
 }
 
-/*
- * si pixel dans A et B :	moyenne des couleurs
- * si pixel dans A : moyenne avec un pixel blanc
- * si pixel dans B : moyenne avec un pixel blanc
- * si pixel dans aucune : mettre un pixel blanc
- * 
- * // à verifier les cas  en partant du bord
-			//si ça appartient à la première, la deuxième => ex choisir de fuisonner avec un pixel blanc
-			//ou au deux
-			// ou aucune => pixel blanc 
-			//inititaliser les r,g,b à l'exterieur de la boucle 
-			
-*/
 struct image fusion(struct image A, struct image B) {
 	struct image I;
 	

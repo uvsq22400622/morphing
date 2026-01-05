@@ -15,24 +15,6 @@ double determinant( struct point_D a, struct point_D b, struct point_D c) {
 	return (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
 }
 
-int point_dans_triangle( struct point_D p, struct point_D a, struct point_D b, struct point_D c) {
-	double d1, d2, d3;
-	int a_negatifs, a_positifs;
-	
-	// teste le point par rapport aux 3 segments du triangles
-	
-	d1 = determinant(p,a,b);
-	d2 = determinant(p,b,c);
-	d3 = determinant(p,c,a);
-	
-	// si signes differents
-	a_negatifs = (d1<0) || (d2<0) || (d3<0);
-	a_positifs = (d1>0) || (d2>0) || (d3>0);
-	
-	return !(a_negatifs && a_positifs);
-
-}
-
 int generer_triangulation(struct point_D points[], int nb_points, struct TRIANGLE liste[]) {
 	// initialisation 5 premiers triangles
 	// 5ème point a l'indice 4 / les coins sont 0,1,2,3
@@ -42,8 +24,7 @@ int generer_triangulation(struct point_D points[], int nb_points, struct TRIANGL
 	liste[2] = (struct TRIANGLE){4, 3, 2}; // S
 	liste[3] = (struct TRIANGLE){4, 2, 0}; // O
 	int nb_triangles = 4;
-	
-	// "casser le triangle"
+	double lambda, mu;
 	
 	// on parcourt la liste de points / commencant par 5
 	for (int i=5; i<nb_points; i++) {
@@ -53,14 +34,13 @@ int generer_triangulation(struct point_D points[], int nb_points, struct TRIANGL
 			struct TRIANGLE T = liste[j];
 			
 			// point i dans le triangle formé par T.p1, T.p2, T.p3 ?
-			if (point_dans_triangle(points[i], points[T.p1], points[T.p2], points[T.p3])) {
+			if (calculer_parametres(points[i], points[T.p1], points[T.p2], points[T.p3],&lambda,&mu)) {
 				// memorisation des anciens sommets 
 				int A = T.p1;
 				int B = T.p2;
 				int C = T.p3;
 				
 				liste[j] = (struct TRIANGLE){i, A, B};
-				
 				liste[nb_triangles] = (struct TRIANGLE){i, B, C};
 				nb_triangles++;
 				
@@ -74,41 +54,15 @@ int generer_triangulation(struct point_D points[], int nb_points, struct TRIANGL
 	return nb_triangles;
 }
 
-void verifier_triangulation( struct point_D points[], struct TRIANGLE liste[], int nb_triangles) {
-	draw_line((POINT){0,0}, (POINT){500,500}, blanc);
-	for (int i =0; i<nb_triangles; i++) {
-		// recuperation des id des 3 sommets du triangle i
-		int id1 = liste[i].p1;
-		int id2 = liste[i].p2;
-		int id3 = liste[i].p3;
-		
-		// conversion des coordonnées double en point (int)
-		
-		POINT a = {(int)points[id1].x, (int)points[id1].y};
-		POINT b = {(int)points[id2].x, (int)points[id2].y};
-		POINT c = {(int)points[id3].x, (int)points[id3].y};
-		
-		draw_line(a, b, blanc);
-        draw_line(b, c, blanc);
-        draw_line(c, a, blanc);
-        
-        affiche_all();
-     }
-} 
-
 int calculer_parametres(struct point_D p, struct point_D a, struct point_D b, struct point_D c, double *lambda, double *mu) {
 	double det_ABC = determinant(a,b,c);
-	
 	if (det_ABC == 0) return 0; //triangle plat
 	
-	// application tègle de cramer
+	// Application Cramer
 	*lambda = determinant(a,p,c) / det_ABC;
 	*mu = determinant(a,b,p) / det_ABC;
 	
-	if (*lambda >=0 && *mu >= 0 && (*lambda + *mu) <= 1.000001) {
-		return 1; // dedans
-	}
-	return 0;
+	return (*lambda >= 0 && *mu >= 0 && (*lambda + *mu) <= 1.000001);
 }
 
 struct point_D calculer_point_source(double L, double M, POINT sA, POINT sB, POINT sC) {

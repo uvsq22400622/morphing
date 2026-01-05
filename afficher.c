@@ -11,17 +11,14 @@
 
 
 void afficher_image(struct image I){
-
 	int largeur = I.largeur;
 	int hauteur = I.hauteur;
 		
 	for (int i=0; i<hauteur; i++) {
 		for(int j=0; j<largeur; j++) {
             draw_pixel((POINT){j,i}, I.tab[i][j]);
-
 		}	
 	}
-
 }
 
 void afficher_deux_images (struct image A, struct image B, int espace) {
