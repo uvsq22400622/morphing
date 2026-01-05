@@ -13,11 +13,11 @@
 COULEUR **allouer_pixels(int hauteur, int largeur)
 {
     COULEUR **tab = malloc(hauteur * sizeof(COULEUR *));
-    if (!tab) exit(12);
+    if (tab == NULL) exit(12);
 
     for (int i = 0; i < hauteur; i++) {
         tab[i] = malloc(largeur * sizeof(COULEUR));
-        if (!tab[i]) exit(12);
+        if (tab[i] == NULL) exit(12);
     }
     return tab;
 }
@@ -207,10 +207,11 @@ void liberer_image(struct image I) {
 void generer_image_intermediaire(struct image A, struct image B, struct image *Z,
 								 struct TRIANGLE maillage[], int nb_triangle,
 								 struct point_D points_inter[], struct couple couples[], double alpha) {
-	if (Z == NULL) {
+	if (Z == NULL || Z->tab == NULL) {
 		fprintf(stderr, "erreur allocation\n");
+		return;
 	}
-	// parcourt chaque pixel de l'image de sortie 2
+	// parcourt chaque pixel de l'image de sortie 
 	for (int y=0; y<Z->hauteur; y++) {
 		for (int x=0; x<Z->largeur; x++) {
 			struct point_D P = {(double)x, (double)y};
@@ -239,10 +240,10 @@ void generer_image_intermediaire(struct image A, struct image B, struct image *Z
                     int yb = (int)pB.y; if(yb < 0) yb = 0; if(yb >= B.hauteur) yb = B.hauteur - 1;
                     
                     //recup couleur source
-                    COULEUR coulA = A.tab[xa][ya];
-                    COULEUR coulB = B.tab[xa][ya];
+                    COULEUR coulA = A.tab[ya][xa];
+                    COULEUR coulB = B.tab[yb][xb];
                     
-                    Z->tab[x][y] = melanger_couleurs(coulA, coulB, alpha);
+                    Z->tab[y][x] = melanger_couleurs(coulA, coulB, alpha);
                     
                     triangle_trouve = 1;
                     break; // on a trouvé le triangle pour ce pixel, on sort de la boucle
@@ -252,7 +253,7 @@ void generer_image_intermediaire(struct image A, struct image B, struct image *Z
 			// si le pixel n'est dans aucun triangle du maillage, on le met en noir
 			
 			if (!triangle_trouve) {
-				Z->tab[x][y] = couleur_RGB(0,0,0);
+				Z->tab[y][x] = couleur_RGB(0,0,0);
 			}
 		}
 	}

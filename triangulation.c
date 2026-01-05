@@ -10,9 +10,9 @@
 #include "points.h"
 
 
-double determinant( struct point_D p, struct point_D a, struct point_D b) {
+double determinant( struct point_D a, struct point_D b, struct point_D c) {
 	// calcule l'orientation du point P par rapport au segment AB / le point est à gauche ou à droite du segment AB
-	return (p.x-b.x) * (a.y-b.y) - (a.x-b.x) * (p.y-b.y);
+	return (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
 }
 
 int point_dans_triangle( struct point_D p, struct point_D a, struct point_D b, struct point_D c) {

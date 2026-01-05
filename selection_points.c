@@ -15,13 +15,12 @@
 #include <stdbool.h>
 #include "uvsqgraphics_2.h"
 
-struct couple couples[MAX_POINTS];
-int nb_couples = 0;
+
 
 //interface : prevoir bouton sauver et quitter
 //			  ignorer les clics sur ses zones
 
-void dessiner_interface( struct image A, struct image B, int espace, int nb_couples) {
+void dessiner_interface( struct image A, struct image B, int espace, int nb_couples, struct couple couples[]) {
 	// Fond + Images
 	fill_screen(blanc);
 	afficher_deux_images(A, B, espace);
@@ -104,7 +103,7 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
 		
 		// Affichage standard
 		
-		dessiner_interface(A, B, espace, nb_couples);
+		dessiner_interface(A, B, espace, *nb_couples, couples);
 		affiche_all();
 		
 		printf("Cliquez sur l'image de gauche\n");
@@ -114,13 +113,13 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
 		if (clic1.x >= b_hg.x && clic1.x <= b_bd.x && clic1.y >= b_hg.y && clic1.y <= b_bd.y) {
 			continuer = 0;
 		} else if (clic1.x >= milieu_espace_x - 45 && clic1.x <= milieu_espace_x + 45 && clic1.y >= HEIGHT - 100 && clic1.y <= HEIGHT - 60) {
-			sauver_couples(couples, nb_couples, "points.txt", A, B);
+			sauver_couples(couples, *nb_couples, "points.txt", A, B);
 		}
 
 		else if (clic1.x < A.largeur && clic1.y <A.hauteur) {
-			if (nb_couples < MAX_POINTS) {
+			if (*nb_couples < MAX_POINTS) {
 				
-				dessiner_interface(A, B, espace, nb_couples);
+				dessiner_interface(A, B, espace, *nb_couples, couples);
 								
 				draw_fill_circle(clic1, 10, vert);
 				
@@ -133,17 +132,18 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
 					continuer = 0;
 				} 				
 				if (clic2.x >= offset_B && clic2.x < offset_B + B.largeur && clic2.y < B.hauteur) {
-					couples[nb_couples].gauche.x = clic1.x;
-					couples[nb_couples].gauche.y = clic1.y;
+					couples[*nb_couples].gauche.x = clic1.x;
+					couples[*nb_couples].gauche.y = clic1.y;
 					
-					couples[nb_couples].droit.x = clic2.x - offset_B;
-					couples[nb_couples].droit.y = clic2.y;
+					couples[*nb_couples].droit.x = clic2.x - offset_B;
+					couples[*nb_couples].droit.y = clic2.y;
 					
-					nb_couples++;
-					printf("Couple %d enregistré ! \n", nb_couples);
-					printf("Point enregistré en (%d, %d)\n", couples[nb_couples-1].gauche.x, couples[nb_couples-1].gauche.y);
+					(*nb_couples)++;
 					
-					dessiner_interface(A, B, espace, nb_couples);
+					printf("Couple %d enregistré ! \n", *nb_couples);
+					printf("Point enregistré en (%d, %d)\n", couples[*nb_couples-1].gauche.x, couples[*nb_couples-1].gauche.y);
+					
+					dessiner_interface(A, B, espace, *nb_couples, couples);
                     affiche_all();
 				} else {
 					printf("Clic raté (hors zone B) ! \n");
@@ -153,7 +153,7 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
 		}
 	
 	}
-	
+}
 
 
     // 4. BLOQUER le programme pour observer le résultat
@@ -161,4 +161,3 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
     printf("Affichage effectue. Cliquez n'importe ou pour quitter le test.\n");
     wait_clic(); 
 	*/
-}
