@@ -6,6 +6,8 @@
 //###
 
 #include "lire_ecrire.h"
+#include "triangulation.h"
+#include "points.h"
 
 
 COULEUR **allouer_pixels(int hauteur, int largeur)
@@ -201,3 +203,59 @@ void liberer_image(struct image I) {
     free(I.tab);
     I.tab = NULL; // éviter les pointeurs pendants
 }
+
+void generer_image_intermediaire(struct image A, struct image B, struct image *Z,
+								 struct TRIANGLE maillage[], int nb_triangle,
+								 struct point_D points_inter[], struct couple couples[], double alpha) {
+	if (Z == NULL) {
+		fprintf(stderr, "erreur allocation\n");
+	}
+	// parcourt chaque pixel de l'image de sortie 2
+	for (int y=0; y<Z->hauteur; y++) {
+		for (int x=0; x<Z->largeur; x++) {
+			struct point_D P = {(double)x, (double)y};
+			double lambda, mu;
+			int triangle_trouve = 0;
+			
+			// trouver le triangle ou se trouve le point p
+			for (int i=0; i<nb_triangle; i++) {
+				struct point_D a = points_inter[maillage[i].p1];
+				struct point_D b = points_inter[maillage[i].p2];
+				struct point_D c = points_inter[maillage[i].p3];
+				
+				// calcul du lamda
+				if (calculer_parametres(P, a, b, c, &lambda, &mu)) {
+					struct point_D pA = calculer_point_source(lambda, mu, couples[maillage[i].p1].gauche,
+																		  couples[maillage[i].p2].gauche,
+																		  couples[maillage[i].p3].gauche);
+					struct point_D pB = calculer_point_source(lambda, mu, couples[maillage[i].p1].droit,
+																		  couples[maillage[i].p2].droit,
+																		  couples[maillage[i].p3].droit);
+					// brider les coordonées
+					int xa = (int)pA.x; if(xa < 0) xa = 0; if(xa >= A.largeur) xa = A.largeur -1;
+					int ya = (int)pA.y; if(ya < 0) ya = 0; if(ya >= A.hauteur) ya = A.hauteur - 1;
+                    
+                    int xb = (int)pB.x; if(xb < 0) xb = 0; if(xb >= B.largeur) xb = B.largeur - 1;
+                    int yb = (int)pB.y; if(yb < 0) yb = 0; if(yb >= B.hauteur) yb = B.hauteur - 1;
+                    
+                    //recup couleur source
+                    COULEUR coulA = A.tab[xa][ya];
+                    COULEUR coulB = B.tab[xa][ya];
+                    
+                    Z->tab[x][y] = melanger_couleurs(coulA, coulB, alpha);
+                    
+                    triangle_trouve = 1;
+                    break; // on a trouvé le triangle pour ce pixel, on sort de la boucle
+				}
+			}
+			
+			// si le pixel n'est dans aucun triangle du maillage, on le met en noir
+			
+			if (!triangle_trouve) {
+				Z->tab[x][y] = couleur_RGB(0,0,0);
+			}
+		}
+	}
+}
+                    
+			

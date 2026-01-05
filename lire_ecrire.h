@@ -12,6 +12,7 @@
 #include "stdlib.h"
 #include "morphing_type.h"
 #include "erreur.h"
+#include "triangulation.h"
 
 // define max
 
@@ -24,5 +25,8 @@ COULEUR **allouer_pixels(int hauteur, int largeur);
 void lecture_commentaire(FILE *F);
 void liberer_image(struct image I);
 
+void generer_image_intermediaire(struct image A, struct image B, struct image *Z,
+								 struct TRIANGLE maillage[], int nb_triangle,
+								 struct point_D points_inter[], struct couple couples[], double alpha);
 #endif
 

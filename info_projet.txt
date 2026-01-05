@@ -190,3 +190,40 @@ var bool clic_gauche = true ?
 
 format du fichier qui va enregistrer ses points :
 	chaque couple à deux points gauche et droit + leurs x,y + ajout des coins de l'image
+	
+	
+	
+--------------------4ème partie triangulation----------------
+
+
+calcul des points de l'image intermédiaire :
+1) structure pour stocker ses nouveaux points : double x,y => points.h
+2) fonction de calcul
+
+3) la triangulation, res[] contient les positions des points pour l'image k
+on a un nuage de points, on doit les relier pour former des triangles qui couvrent la surface de l'image = triangulation de Delaunay
+(methode de cramer : risque de triangles plats : si trois points sont alignés => determinant = 0
+
+
+fonction test points dans triangle => verifier si le point P est dans un triangle ANC en utilisant le calcul du determinant
+etape A : initialisation du 5ème point : qui va venir crée les 4 premiers triangles
+etape B : boucle d'insertion
+pour chaque nouveau P (i = 5 à N-1)
+
+1. chercher : parcourir la liste des triangles pour trouver qui contient P / si P est dans un tableau TRIANGLE liste[500] avec cpt nb_triangles
+2. supprimer : enlever ce triangle de la liste (marquer son indice ou alors décaler le tableau)
+3. diviser : ajouter les 3 nouveaux triangles formés par P et les 3 sommets de l'anciens triangle
+
+pourquoi 2N-6 ? => prop mathématique des triangulations, à chaque fois qu'on ajoute un P, donc enlèves un triangles on en ajoute 3
+=> gain net de +2 triangles par point ajouté
+---> créer une fonction int point_dans_triangle(struct point_D p, struct point_D a, ... struct point_D c) renvoie 1 vrai ou 0 faux
+
+
+
+III. 
+reverse mapping ou mappage inverse : au lieu de déplacer les points des images A et B, on part de l'image vide (intermediaire)
+er on va chercher la couleur des images d'origines
+
+ fonction du calcul des paramètre :
+	les coordonées barycentriques : trouver lambda et mu  les poids du point dans le triangles
+										si proches du 0 alors le point est proche du sommet 

@@ -20,7 +20,7 @@ void extraire_nom_sans_extension(const char *chemin, char *nom_sans_ext) {
 		i++;
 	}
 	
-	nom_fichier = (id_slash != 1) ? chemin + id_slash + 1 : chemin;
+	nom_fichier = (id_slash != -1) ? chemin + id_slash + 1 : chemin;
 	
 	//enlever l'extension
 	i = 0;
@@ -64,7 +64,7 @@ int convertir_image(const char *nom_entree){
 	snprintf(chemin_sortie, sizeof(chemin_sortie), "images_ppm/%s.ppm", nom_sans_ext);
 	
 	char cmd[512];
-	snprintf(cmd, sizeof(cmd), "convert %s %s", nom_entree, chemin_sortie);
+	snprintf(cmd, sizeof(cmd), "convert %s -compress none %s", nom_entree, chemin_sortie);
 		//construit la commande
 		
 		

@@ -1,0 +1,43 @@
+projet : 
+transformer une image en une autre en trouvant des points de correspondance
+les 1 er points : les coins 
+les autres : choisi par l'utilisateur // divise l'espace à chaque fois (trianguler)
+chaque triangle a son correspondant dans l'autre image => bonne triangulation
+un nombre d'images intermédiaires N
+
+taille de Ik dépend de la taille de Id et Ia, jusqu'à faire a taille de Ia
+
+1 : calculer les points de bases (formule)
+k le num de l'image intermédiaire, n le total
+2:
+3: calcul de la couleur de chaque pixel, selon la triangle dans lequel il se trouve 
+savoir si le pixel est dans le triangle, trouver lequel, 
+Px= Ax + lamda*(Bx-Ax) + mu(Cx - Ax)
+Py = Ay + lamda(By-Ay) + mu(Cy - Ay)
+selon les A,B,C de chaque triangle
+trouver les deux scalaires, lamda et mu
+
+=> pivot de Gauss, methode de Cramer (calculatoire pour 2 inc)
+
+à partir des coordonnées du pixel -> composantes du pixel 
+on cherche r,g,b de Pk : rk = (1-alpha) ...
+
+moins intéressant quand triangle plat
+meilleure triangulation : de Delaunay
+
+affichage : point avec num
+
+ffmpeg => génère un film mp4 des ik
+
+
+x et y : selon la fentre graphique
+
+
+system : fonction dans un bibliothèque, ligne de commande a executer
+system("ffmpeg .. -frale.. emplacement format");
+
+macro : bout de code qui va être remplacé à chaque fois qu'il est appelé
+define image avec leur lien / 2 macros / pour aller au dossier au dessus ../..
+
+
+dans un dossier : dos image, pol et fichier moprhing.c + makefile + bib uvsqgraphic
