@@ -86,6 +86,10 @@ COULEUR melanger_couleurs(COULEUR cA, COULEUR cB, double alpha) {
     int r = (int)((1.0 - alpha) * (double)rA + alpha * (double)rB);
     int g = (int)((1.0 - alpha) * (double)gA + alpha * (double)gB);
     int b = (int)((1.0 - alpha) * (double)bA + alpha * (double)bB);
+    
+    if (r>255) r = 255;
+    if (g>255) g = 255;
+    if (b>255) b = 255;
 
 	return couleur_RGB(r,g,b);	
 }
@@ -97,14 +101,14 @@ struct TRIANGLE* charger_maillage(const char *nom_fichier, int *nb_triangles) {
         return NULL;
     }
 
-    // 1. Lire le nombre de triangles
+    // .Lecture du nb de triangle
     if (fscanf(F, "%d", nb_triangles) != 1) {
         fprintf(stderr, "Erreur de format dans le fichier de maillage\n");
         fclose(F);
         return NULL;
     }
 
-    // 2. Allouer le tableau de triangles
+    // Allocation dynamique du tableau
     struct TRIANGLE *tab = malloc((*nb_triangles) * sizeof(struct TRIANGLE));
     if (tab == NULL) {
         perror("Erreur allocation maillage");
@@ -112,7 +116,7 @@ struct TRIANGLE* charger_maillage(const char *nom_fichier, int *nb_triangles) {
         exit(1);
     }
 
-    // 3. Lire chaque triangle (les 3 indices de points)
+    // Lecture des points du triangle
     for (int i = 0; i < *nb_triangles; i++) {
         if (fscanf(F, "%d %d %d", &tab[i].p1, &tab[i].p2, &tab[i].p3) != 3) {
             fprintf(stderr, "Erreur de lecture du triangle numéro %d\n", i);

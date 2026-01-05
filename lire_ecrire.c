@@ -119,7 +119,7 @@ void ecrire_fichier (struct image I, char *nom) {
 			int r = (c>>16) & 0xFF;
 			int g = (c>>8) & 0xFF;
 			int b = c & 0xFF;
-			fprintf(F1, "%d %d %d",r, g, b);		
+			fprintf(F1, "%d %d %d ",r, g, b);		
 		}
 		fprintf(F1,"\n");
 	}	
@@ -220,11 +220,10 @@ void generer_image_intermediaire(struct image A, struct image B, struct image *Z
 																		  couples[maillage[i].p2].droit,
 																		  couples[maillage[i].p3].droit);
 					// brider les coordonées
-					int xa = (int)pA.x; if(xa < 0) xa = 0; if(xa >= A.largeur) xa = A.largeur -1;
-					int ya = (int)pA.y; if(ya < 0) ya = 0; if(ya >= A.hauteur) ya = A.hauteur - 1;
-                    
-                    int xb = (int)pB.x; if(xb < 0) xb = 0; if(xb >= B.largeur) xb = B.largeur - 1;
-                    int yb = (int)pB.y; if(yb < 0) yb = 0; if(yb >= B.hauteur) yb = B.hauteur - 1;
+					int xa = fmin(fmax(pA.x, 0), A.largeur - 1);
+					int ya = fmin(fmax(pA.y, 0), A.hauteur - 1);
+					int xb = fmin(fmax(pB.x, 0), B.largeur - 1);
+					int yb = fmin(fmax(pB.y, 0), B.hauteur - 1);
                     
                     //recup couleur source
                     COULEUR coulA = A.tab[ya][xa];

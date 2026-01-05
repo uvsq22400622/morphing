@@ -55,61 +55,51 @@ int main() {
 	
 	// Boucle génération des images intermédiaires 
 	
-	int n = 12; // nbr d'images total
+	int n = 30; // nbr d'images total
     printf("Génération de %d images intermédiaires...\n", n + 1);
+	
+	struct TRIANGLE maillage[2000]; // pourquoi 2000 ?
+	
+	// conversion des point int en double
+	struct point_D points_A[MAX_POINTS];
+	for (int i=0; i<nb_couples; i++) {
+		points_A[i].x = (double)couples[i].gauche.x;
+		points_A[i].y = (double)couples[i].gauche.y;
+	}
+	
+    int nb_triangles = generer_triangulation(points_A, nb_couples, maillage);
+	printf("Génération de %d triangles.\n", nb_triangles);
 	
     for (int k = 0; k <= n; k++) {
         double alpha = (double)k / n;
 
-        // Calcul des points intermédiaires
+        // Calcul de la position points intermédiaires (t alpha)
         
         struct point_D points_inter[MAX_POINTS];
+        
         for (int i = 0; i < nb_couples; i++) {
             points_inter[i].x = (1.0 - alpha) * couples[i].gauche.x + alpha * couples[i].droit.x;
             points_inter[i].y = (1.0 - alpha) * couples[i].gauche.y + alpha * couples[i].droit.y;
         }
 
         // Triangulation
-        struct TRIANGLE maillage[2000]; // pourquoi 2000 ?
-        int nb_triangles = generer_triangulation(points_inter, nb_couples, maillage); // !!
-		
+        
 		struct image Z;
         Z.largeur = A.largeur;
-        Z.hauteur = A.hauteur;
-		/*
-		// Ajoute ça temporairement dans le main après generer_triangulation
-		for(int i=0; i<nb_triangles; i++) {
-			struct point_D p1 = points_inter[maillage[i].p1];
-			struct point_D p2 = points_inter[maillage[i].p2];
-			struct point_D p3 = points_inter[maillage[i].p3];
-
-			POINT a = {(int)p1.x, (int)p1.y};
-			POINT b = {(int)p2.x, (int)p2.y};
-			POINT c = {(int)p3.x, (int)p3.y};
-			int offset_x = (largeur_fenetre/2) - (Z.largeur/2);
-   
-			POINT A_aff = {a.x + offset_x, a.y};
-			POINT B_aff = {b.x + offset_x, b.y};
-			POINT C_aff = {c.x + offset_x, c.y};
-			draw_line(A_aff, B_aff, rouge);
-			draw_line(B_aff, C_aff, rouge);
-			draw_line(C_aff, A_aff, rouge);
-		}
-		affiche_all();
-		*/
-        
+        Z.hauteur = A.hauteur;    
+        Z.range = 255;    
         Z.tab = allouer_pixels(Z.hauteur, Z.largeur);
 	
         generer_image_intermediaire(A, B, &Z, maillage, nb_triangles, points_inter, couples, alpha);
 
-        // d. Sauvegarde automatique de l'étape
+        // sauvegarde des fichiers images intermediaires
         
         char nom_fichier[128];
         sprintf(nom_fichier, "images_ppm/etape_%02d.ppm", k);
         ecrire_fichier(Z, nom_fichier);
         printf("Fichier %s enregistré.\n", nom_fichier);
 
-        // e. Affichage optionnel pour voir l'évolution
+        // affichage evolution
         //fill_screen(noir);
         afficher_image(Z, (WIDTH/2) - (Z.largeur/2), 0);
         affiche_all();

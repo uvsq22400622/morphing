@@ -25,5 +25,12 @@ convertir_dossier : $(OBJ_CONVERTIR)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+video:
+	ffmpeg -y -framerate 10 -i images_ppm/etape_%02d.ppm \
+	-vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" \
+	-c:v libx264 -pix_fmt yuv420p morphing.mp4
+clean_ppm:
+	rm -rf images_ppm/*.ppm
+
 clean:
 	rm -f *.o morphing  convertir_dossier

@@ -95,9 +95,11 @@ void selection_points(struct image A, struct image B, int espace, int *nb_couple
 				
 		if (clic_boutons(c1, centre_x, HEIGHT - 30, 100, 40)) {
 			continuer = 0;
+			continue;
 		}
 		if (clic_boutons(c1, centre_x, HEIGHT - 80, 120, 40)) {
 			sauver_couples(couples, *nb_couples, "points.txt", A, B);
+			continue;
 		}
 		if (c1.x < A.largeur && c1.y <A.hauteur && *nb_couples < MAX_POINTS) {				
 			dessiner_interface(A, B, espace, *nb_couples, couples);
